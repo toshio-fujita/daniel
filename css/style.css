@@ -1,0 +1,368 @@
+@charset "UTF-8";
+
+:root {
+  --bg-color: #faf9f6;
+  --text-color: #2b2623;
+  --accent-color: #1f3a5f;
+  --gold-color: #b89146;
+  --card-bg: #ffffff;
+  --header-bg: rgba(255, 255, 255, 0.85);
+  --border-color: #e2dcd0;
+  --sub-text: #665e57;
+  --hover-bg: rgba(31, 58, 95, 0.04);
+  --base-font-size: 16px;
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.dark-mode {
+  --bg-color: #1a1b1e;
+  --text-color: #e4e1db;
+  --accent-color: #7ea6d9;
+  --gold-color: #d4b06a;
+  --card-bg: #25272b;
+  --header-bg: rgba(37, 39, 43, 0.85);
+  --border-color: #3a3d42;
+  --sub-text: #a5a098;
+  --hover-bg: rgba(126, 166, 217, 0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: var(--base-font-size); scroll-behavior: smooth; }
+body {
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  line-height: 1.9;
+  letter-spacing: 0.03em;
+  transition: background-color 0.35s var(--ease-out-expo), color 0.35s var(--ease-out-expo);
+  overflow-x: hidden;
+}
+a { color: var(--accent-color); text-decoration: none; transition: color 0.25s ease; }
+a:hover { text-decoration: underline; }
+img { max-width: 100%; height: auto; display: block; }
+
+/* 読書進捗バー */
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-color), var(--gold-color));
+  z-index: 200;
+  transition: width 0.1s linear;
+  pointer-events: none;
+}
+
+/* ヘッダー（すりガラス効果） */
+.site-header {
+  position: sticky; top: 0; z-index: 100;
+  background-color: var(--header-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0.6rem 1rem;
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  transition: background-color 0.35s ease, box-shadow 0.3s ease;
+}
+.site-header.scrolled {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.site-header .brand {
+  font-size: 0.95rem; font-weight: bold; color: var(--accent-color);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.site-header .brand:hover {
+  opacity: 0.8;
+  text-decoration: none;
+}
+.header-controls { display: flex; align-items: center; gap: 0.5rem; }
+.ctrl-btn {
+  background: transparent; border: 1px solid var(--border-color);
+  color: var(--text-color); border-radius: 6px;
+  padding: 0.25rem 0.6rem; font-size: 0.8rem; cursor: pointer;
+  transition: all 0.2s var(--ease-out-expo);
+}
+.ctrl-btn:hover {
+  border-color: var(--accent-color);
+  background-color: var(--hover-bg);
+  transform: translateY(-1px);
+}
+.ctrl-btn:active {
+  transform: scale(0.94);
+}
+
+.container { max-width: 780px; margin: 0 auto; padding: 2rem 1.2rem 4rem; }
+
+/* キーフレームアニメーション */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+  }
+  50% {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 38px rgba(0, 0, 0, 0.16);
+  }
+}
+
+@keyframes borderGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* スクロール連動リビールクラス */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.75s var(--ease-out-expo), transform 0.75s var(--ease-out-expo);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 表紙ページ */
+.cover-wrap { text-align: center; padding: 2.5rem 1rem; }
+.cover-image {
+  max-width: 340px; margin: 0 auto 1.8rem; border-radius: 6px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2); border: 2px solid var(--gold-color);
+  animation: scaleIn 0.9s var(--ease-out-expo) both, floatGentle 6s ease-in-out 1s infinite;
+}
+.book-title {
+  font-size: 2rem; color: var(--accent-color); margin-bottom: 0.4rem;
+  animation: fadeInUp 0.8s var(--ease-out-expo) 0.15s both;
+}
+.book-subtitle {
+  font-size: 1.15rem; color: var(--sub-text); margin-bottom: 1.2rem;
+  animation: fadeInUp 0.8s var(--ease-out-expo) 0.28s both;
+}
+.book-author {
+  font-size: 0.95rem; color: var(--sub-text); margin-bottom: 2rem;
+  animation: fadeInUp 0.8s var(--ease-out-expo) 0.4s both;
+}
+
+/* プライマリボタン（光沢シマー効果） */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  display: inline-block; background-color: var(--accent-color); color: #fff !important;
+  padding: 0.8rem 2.2rem; border-radius: 30px;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  font-size: 0.95rem; font-weight: bold; text-decoration: none !important;
+  box-shadow: 0 4px 14px rgba(31, 58, 95, 0.25);
+  transition: transform 0.3s var(--ease-out-expo), box-shadow 0.3s var(--ease-out-expo), opacity 0.2s ease;
+  animation: fadeInUp 0.8s var(--ease-out-expo) 0.5s both;
+}
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.6s var(--ease-out-expo);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(31, 58, 95, 0.32);
+  opacity: 0.96;
+}
+.btn-primary:hover::after {
+  left: 140%;
+}
+.btn-primary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* 目次 */
+.toc-title {
+  text-align: center; font-size: 1.6rem; color: var(--accent-color);
+  padding-bottom: 0.6rem; margin-bottom: 2rem;
+  position: relative;
+  animation: fadeInUp 0.7s var(--ease-out-expo) both;
+}
+.toc-title::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: 0; width: 100%; height: 2px;
+  background-color: var(--gold-color);
+  transform-origin: center;
+  animation: borderGrow 0.9s var(--ease-out-expo) 0.2s both;
+}
+.toc-group {
+  background: var(--card-bg); border: 1px solid var(--border-color);
+  border-radius: 10px; padding: 1.2rem 1.5rem; margin-bottom: 1.5rem;
+  transition: transform 0.3s var(--ease-out-expo), box-shadow 0.3s var(--ease-out-expo), border-color 0.3s ease;
+}
+.toc-group:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+  border-color: rgba(184, 145, 70, 0.5);
+}
+.toc-group-title {
+  font-size: 1.1rem; color: var(--accent-color); margin-bottom: 0.8rem;
+  padding-bottom: 0.3rem; border-bottom: 1px solid var(--border-color);
+}
+.toc-list { list-style: none; }
+.toc-list li { border-bottom: 1px dashed var(--border-color); }
+.toc-list li:last-child { border-bottom: none; }
+.toc-list a {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.65rem 0.5rem; margin: 0 -0.5rem;
+  border-radius: 6px;
+  color: var(--text-color);
+  transition: transform 0.25s var(--ease-out-expo), background-color 0.25s ease, color 0.25s ease;
+}
+.toc-list a:hover {
+  color: var(--accent-color);
+  background-color: var(--hover-bg);
+  transform: translateX(6px);
+  text-decoration: none;
+}
+.toc-page {
+  font-size: 0.85rem; color: var(--sub-text);
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
+/* 章ヘッダー */
+.chapter-header {
+  text-align: center; margin-bottom: 2.2rem; padding-bottom: 1rem;
+  position: relative;
+  animation: fadeInUp 0.75s var(--ease-out-expo) both;
+}
+.chapter-header::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: 0; width: 100%; height: 2px;
+  background-color: var(--gold-color);
+  transform-origin: center;
+  animation: borderGrow 0.9s var(--ease-out-expo) 0.2s both;
+}
+.chapter-label {
+  display: inline-block; font-size: 0.85rem; color: var(--gold-color);
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  letter-spacing: 0.12em; margin-bottom: 0.4rem;
+}
+.chapter-title { font-size: 1.5rem; color: var(--accent-color); }
+
+/* 本文 */
+article h2 {
+  font-size: 1.2rem; color: var(--accent-color); margin: 2rem 0 0.8rem;
+  padding-left: 0.7rem; border-left: 4px solid var(--gold-color);
+}
+article h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; }
+article p { margin-bottom: 1.15rem; text-align: justify; }
+
+.scripture-quote {
+  background: var(--card-bg); border-left: 4px solid var(--accent-color);
+  padding: 1rem 1.2rem; margin: 1.4rem 0; color: var(--sub-text);
+  border-radius: 0 8px 8px 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  transition: transform 0.3s var(--ease-out-expo), box-shadow 0.3s var(--ease-out-expo);
+}
+.scripture-quote:hover {
+  transform: translateX(4px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+
+.figure-box {
+  margin: 1.8rem auto; text-align: center;
+  overflow: hidden; border-radius: 8px;
+}
+.figure-box img {
+  margin: 0 auto; border: 1px solid var(--border-color); border-radius: 6px;
+  transition: transform 0.5s var(--ease-out-expo), box-shadow 0.4s ease;
+}
+.figure-box img:hover {
+  transform: scale(1.02);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+}
+.figure-caption { font-size: 0.85rem; color: var(--sub-text); margin-top: 0.5rem; }
+
+/* ページ送り */
+.pager {
+  display: flex; justify-content: space-between; gap: 1rem;
+  margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; font-size: 0.9rem;
+}
+.pager a {
+  padding: 0.55rem 1.1rem; border: 1px solid var(--border-color);
+  border-radius: 8px; background: var(--card-bg);
+  transition: transform 0.25s var(--ease-out-expo), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.pager a:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-color);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+  text-decoration: none;
+}
+
+.site-footer {
+  text-align: center; padding: 2rem 1rem; font-size: 0.82rem;
+  color: var(--sub-text); border-top: 1px solid var(--border-color);
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
+/* トップへ戻るボタン */
+#backToTop {
+  position: fixed; right: 1.2rem; bottom: 1.2rem;
+  width: 44px; height: 44px; border-radius: 50%; border: none;
+  background: var(--accent-color); color: #fff; font-size: 1.1rem;
+  cursor: pointer; opacity: 0; pointer-events: none;
+  transform: translateY(14px) scale(0.85);
+  transition: opacity 0.3s var(--ease-out-expo), transform 0.3s var(--ease-out-expo), box-shadow 0.25s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+#backToTop.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+#backToTop:hover {
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.26);
+}
+#backToTop:active {
+  transform: scale(0.94);
+}
+
+/* 視覚効果の低減設定への配慮 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
